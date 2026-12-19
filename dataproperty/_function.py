@@ -35,32 +35,17 @@ def get_integer_digit(value: Any) -> int:
         if abs_value.is_zero():
             return 1
 
-        try:
-            return len(str(abs_value.quantize(Decimal("1."), rounding=decimal.ROUND_DOWN)))
-        except decimal.InvalidOperation:
-            return len(str(abs_value))
+        return max(1, abs_value.adjusted() + 1)
 
 
 class DigitCalculator:
-    REGEXP_COMMON_LOG: Final = re.compile(r"[\d\.]+[eE]\-\d+")
-    REGEXP_SPLIT: Final = re.compile(r"[eE]\-")
-
     def get_decimal_places(self, value: Union[str, float, int, Decimal]) -> int:
         if Integer(value).is_type():
             return 0
 
-        float_digit_len = 0
-        abs_value = abs(float(value))
-        text_value = str(abs_value)
-        float_text = "0"
-        if text_value.find(".") != -1:
-            float_text = text_value.split(".")[1]
-            float_digit_len = len(float_text)
-        elif self.REGEXP_COMMON_LOG.search(text_value):
-            float_text = self.REGEXP_SPLIT.split(text_value)[1]
-            float_digit_len = int(float_text)
-
-        return float_digit_len
+        mantissa, _, exponent = str(abs(float(value))).partition("e")
+        fraction = mantissa.partition(".")[2]
+        return max(0, len(fraction) - int(exponent or 0))
 
 
 _digit_calculator = DigitCalculator()

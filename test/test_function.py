@@ -2,6 +2,8 @@
 .. codeauthor:: Tsuyoshi Hombashi <tsuyoshi.hombashi@gmail.com>
 """
 
+from decimal import Decimal
+
 import pytest
 
 from dataproperty import get_integer_digit, get_number_of_digit
@@ -143,6 +145,10 @@ class Test_get_number_of_digit:
             ["-2e-05", (1, 5)],
             ["0.000000000000001", (1, 15)],
             ["1e+15", (16, 0)],
+            [Decimal("1e60"), (61, 0)],
+            [Decimal("-1.25e100"), (101, 0)],
+            [1.23e-5, (1, 7)],
+            ["-1.2e-8", (1, 9)],
         ],
     )
     def test_normal(self, value, expected):
